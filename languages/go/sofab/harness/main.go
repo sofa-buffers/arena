@@ -171,7 +171,7 @@ func benchMain(w string, in []byte) int {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: harness <encode|decode|streamdecode|pushdecode|reusedecode|streamencode|encodeinto|bench> [Message|workload] [chunk|window|held-hex]")
+		fmt.Fprintln(os.Stderr, "usage: harness <encode|decode|recode|streamdecode|pushdecode|reusedecode|streamencode|encodeinto|bench> [Message|workload] [chunk|window|held-hex]")
 		os.Exit(2)
 	}
 	mode := os.Args[1]
@@ -193,6 +193,16 @@ func main() {
 		if mode == "encode" {
 			obj := message.Example__New()
 			if err := unmarshalJSON(in, obj); err != nil {
+				fail(err)
+			}
+			b, err := obj.Encode()
+			if err != nil {
+				fail(err)
+			}
+			os.Stdout.Write(b)
+		} else if mode == "recode" {
+			obj, err := message.Example__Decode(in)
+			if err != nil {
 				fail(err)
 			}
 			b, err := obj.Encode()

@@ -417,6 +417,9 @@ pub fn main(init: std.process.Init) !void {
                 _ = os.flush();
                 try out.writeAll(try sink.toOwnedSlice());
             }
+        } else if (std.mem.eql(u8, mode, "recode")) {
+            const obj = try message.Example.decode(alloc, input);
+            try out.writeAll(try obj.encode(alloc));
         } else if (std.mem.eql(u8, mode, "decode")) {
             const obj = try message.Example.decode(alloc, input);
             try toJson_Example(&obj, out);

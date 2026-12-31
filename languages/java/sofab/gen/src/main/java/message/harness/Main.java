@@ -11,21 +11,11 @@ public class Main {
     private static long benchSink = 0;
 
     static int benchMain(String w, int reps, byte[] input) throws Exception {
-        if (w.equals("encode_example") || w.equals("decode_example")) {
-            JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
-            message.Example obj = new message.Example(); Json.from(j, obj);
-            byte[] wire = obj.encode(); // setup: the decode input
-            boolean enc = w.equals("encode_example");
-            for (int i = 0; i < WARMUP; i++) benchOp_example(enc, obj, wire);
-            for (int i = 0; i < reps; i++) benchOp_example(enc, obj, wire);
-            System.err.println("sink=" + benchSink + " bytes=" + wire.length);
-            StringBuilder hx = new StringBuilder();
-            for (byte b : wire) hx.append(String.format("%02x", b));
-            System.err.println("wire_hex=" + hx);
-            return 0;
+        switch (w) {
+        case "encode_example": return bench_example(true, reps, input);
+        case "decode_example": return bench_example(false, reps, input);
+        default: System.err.println("unknown workload: " + w); return 2;
         }
-        System.err.println("unknown workload: " + w);
-        return 2;
     }
 
     private static void benchOp_example(boolean enc, message.Example obj, byte[] wire) throws IOException {
@@ -34,6 +24,75 @@ public class Main {
         } else {
             benchSink ^= message.Example.decode(wire).u8;
         }
+    }
+
+    private static int bench_example(boolean enc, int reps, byte[] input) throws Exception {
+        JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
+        message.Example obj = new message.Example(); Json.from(j, obj);
+        byte[] wire = obj.encode(); // setup: the decode input
+        for (int i = 0; i < WARMUP; i++) benchOp_example(enc, obj, wire);
+        for (int i = 0; i < reps; i++) benchOp_example(enc, obj, wire);
+        System.err.println("sink=" + benchSink + " bytes=" + wire.length);
+        StringBuilder hx = new StringBuilder();
+        for (byte b : wire) hx.append(String.format("%02x", b));
+        System.err.println("wire_hex=" + hx);
+        return 0;
+    }
+
+    private static void run_example(String mode, String[] args, byte[] input) throws Exception {
+        if (mode.equals("encode")) {
+            JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
+            message.Example obj = new message.Example(); Json.from(j, obj);
+            System.out.write(obj.encode());
+        } else if (mode.equals("streamencode")) {
+            JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
+            message.Example obj = new message.Example(); Json.from(j, obj);
+            int win = args.length > 2 ? Integer.parseInt(args[2]) : 0;
+            if (win == 0) {
+                System.out.write(obj.encode());
+            } else {
+                ByteArrayOutputStream so = new ByteArrayOutputStream();
+                obj.encodeTo(new org.sofabuffers.sofab.OStream(new byte[Math.max(win, org.sofabuffers.sofab.Sofab.MIN_OUTPUT_BUFFER)], 0, so::write));
+                System.out.write(so.toByteArray());
+            }
+        } else if (mode.equals("recode")) {
+            System.out.write(message.Example.decode(input).encode());
+        } else if (mode.equals("decode")) {
+            message.Example obj = message.Example.decode(input);
+            StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
+            System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
+        } else if (mode.equals("streamdecode")) {
+            message.Example.Decoder dec = message.Example.decoder();
+            message.Example obj;
+            try {
+                int csz = args.length > 2 ? Integer.parseInt(args[2]) : 1;
+                int step = csz > 0 ? csz : Math.max(input.length, 1);
+                for (int off = 0; off < input.length; off += step) {
+                    dec.feed(input, off, Math.min(step, input.length - off));
+                }
+                obj = dec.finish();
+            } catch (Exception e) {
+                String fin;
+                try { dec.finish(); fin = "RETURNED"; }
+                catch (org.sofabuffers.sofab.SofabException fe) { fin = fe.error().name(); }
+                catch (java.io.UncheckedIOException fe) {
+                    fin = fe.getCause() instanceof org.sofabuffers.sofab.SofabException c
+                        ? c.error().name() : fe.getClass().getSimpleName();
+                }
+                catch (Exception fe) { fin = fe.getClass().getSimpleName(); }
+                System.err.println(
+                    "decode error: " + e + " [finish=" + fin + "]");
+                System.exit(1); return;
+            }
+            StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
+            System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
+        } else if (mode.equals("trydecode")) {
+            message.Example obj = new message.Example();
+            org.sofabuffers.sofab.DecodeStatus st = message.Example.tryDecode(input, obj);
+            System.out.write((st.name() + "\n").getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
+            System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
+        } else { System.err.println("unknown mode"); System.exit(2); }
     }
 
     public static void main(String[] args) throws Exception {
@@ -47,60 +106,7 @@ public class Main {
             System.exit(benchMain(name, args.length > 2 ? Integer.parseInt(args[2]) : 1000, input));
         }
         switch (name) {
-        case "example": {
-            if (mode.equals("encode")) {
-                JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
-                message.Example obj = new message.Example(); Json.from(j, obj);
-                System.out.write(obj.encode());
-            } else if (mode.equals("streamencode")) {
-                JsonObject j = JsonParser.parseString(new String(input, StandardCharsets.UTF_8)).getAsJsonObject();
-                message.Example obj = new message.Example(); Json.from(j, obj);
-                int win = args.length > 2 ? Integer.parseInt(args[2]) : 0;
-                if (win == 0) {
-                    System.out.write(obj.encode());
-                } else {
-                    ByteArrayOutputStream so = new ByteArrayOutputStream();
-                    obj.encodeTo(new org.sofabuffers.sofab.OStream(new byte[Math.max(win, org.sofabuffers.sofab.Sofab.MIN_OUTPUT_BUFFER)], 0, so::write));
-                    System.out.write(so.toByteArray());
-                }
-            } else if (mode.equals("decode")) {
-                message.Example obj = message.Example.decode(input);
-                StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
-                System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
-            } else if (mode.equals("streamdecode")) {
-                message.Example.Decoder dec = message.Example.decoder();
-                message.Example obj;
-                try {
-                    int csz = args.length > 2 ? Integer.parseInt(args[2]) : 1;
-                    int step = csz > 0 ? csz : Math.max(input.length, 1);
-                    for (int off = 0; off < input.length; off += step) {
-                        dec.feed(input, off, Math.min(step, input.length - off));
-                    }
-                    obj = dec.finish();
-                } catch (Exception e) {
-                    String fin;
-                    try { dec.finish(); fin = "RETURNED"; }
-                    catch (org.sofabuffers.sofab.SofabException fe) { fin = fe.error().name(); }
-                    catch (java.io.UncheckedIOException fe) {
-                        fin = fe.getCause() instanceof org.sofabuffers.sofab.SofabException c
-                            ? c.error().name() : fe.getClass().getSimpleName();
-                    }
-                    catch (Exception fe) { fin = fe.getClass().getSimpleName(); }
-                    System.err.println(
-                        "decode error: " + e + " [finish=" + fin + "]");
-                    System.exit(1); return;
-                }
-                StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
-                System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
-            } else if (mode.equals("trydecode")) {
-                message.Example obj = new message.Example();
-                org.sofabuffers.sofab.DecodeStatus st = message.Example.tryDecode(input, obj);
-                System.out.write((st.name() + "\n").getBytes(StandardCharsets.UTF_8));
-                StringBuilder sb = new StringBuilder(); Json.to(obj, sb);
-                System.out.write(sb.toString().getBytes(StandardCharsets.UTF_8)); System.out.write('\n');
-            } else { System.err.println("unknown mode"); System.exit(2); }
-            break;
-        }
+        case "example": run_example(mode, args, input); break;
         default: System.err.println("unknown message"); System.exit(2);
         }
         System.out.flush();

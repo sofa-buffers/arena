@@ -222,6 +222,14 @@ fn main() {
                     }
                     std::io::stdout().write_all(&out).unwrap();
                 }
+            } else if mode == "recode" {
+                let mut obj = message::Example::default();
+                let res = message::Example::try_decode(&input, &mut obj);
+                if let Err(e) = res { eprintln!("decode error: {:?}", e); std::process::exit(1); }
+                match obj.encode() {
+                    Ok(b) => std::io::stdout().write_all(&b).unwrap(),
+                    Err(e) => { eprintln!("encode error: {:?}", e); std::process::exit(1); }
+                }
             } else if mode == "decode" {
                 let mut obj = message::Example::default();
                 if let Err(e) = message::Example::try_decode(&input, &mut obj) {

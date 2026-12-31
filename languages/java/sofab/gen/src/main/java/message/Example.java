@@ -386,15 +386,15 @@ class _Example__Visitor implements Visitor {
             case 7: if (kind != ArrayKind.SIGNED) break; if (count > 5) throw Sofab.invalid("i64: array count above schema capacity 5"); askip = 0; afill = count; atgt = 4; abulk = m.arrays.i64 = new long[count]; break;
         } break;
         case 3: switch (id) {
-            case 0: if (kind != ArrayKind.FP32) break; if (count > 5) throw Sofab.invalid("fp32: array count above schema capacity 5"); askip = 0; afill = count; atgt = 1; m.arrays.nested.fp32 = new float[count]; break;
-            case 1: if (kind != ArrayKind.FP64) break; if (count > 5) throw Sofab.invalid("fp64: array count above schema capacity 5"); askip = 0; afill = count; atgt = 1; m.arrays.nested.fp64 = new double[count]; break;
+            case 0: if (kind != ArrayKind.FP32) break; if (count > 5) throw Sofab.invalid("fp32: array count above schema capacity 5"); askip = 0; afill = count; atgt = 1; abulk = m.arrays.nested.fp32 = new float[count]; break;
+            case 1: if (kind != ArrayKind.FP64) break; if (count > 5) throw Sofab.invalid("fp64: array count above schema capacity 5"); askip = 0; afill = count; atgt = 1; abulk = m.arrays.nested.fp64 = new double[count]; break;
         } break;
         }
     }
     public Object arrayBulk(int id, ArrayKind kind, int count) {
         // Offered iff arrayBegin sized a schema-bounded destination just now.
-        // Its element width IS the declared width, so the decoder checks and
-        // narrows in the pass that decodes.
+        // Its element type IS the declared one, so the decoder checks and
+        // narrows an integer in the pass that decodes.
         return abulk;
     }
     public void arrayBulkEnd(int id, int n) {

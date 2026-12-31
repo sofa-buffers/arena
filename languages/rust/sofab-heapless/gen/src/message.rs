@@ -539,18 +539,30 @@ impl<'a> sofab::Visitor for _V<'a> {
         }
     }
     fn fp32(&mut self, id: sofab::Id, value: f32) {
-        if self.askip > 0 { self.askip -= 1; return; } // array delivered at a scalar id
         match (self.cur, id) {
             (_Loc::Root_nested, 0) => self.m.nested.f32 = value,
-            (_Loc::Root_arrays_nested, 0) => { if self.afill == 0 { return; } self.afill -= 1; { let _ = self.m.arrays.nested.fp32.push(value); }; },
+            _ => {}
+        }
+    }
+    fn fp32_run(&mut self, id: sofab::Id, run: &[[u8; 4]]) {
+        if self.afill == 0 { return; }
+        self.afill -= run.len();
+        match (self.cur, id) {
+            (_Loc::Root_arrays_nested, 0) => { sofab::arrays::append(&mut self.m.arrays.nested.fp32, run); },
             _ => {}
         }
     }
     fn fp64(&mut self, id: sofab::Id, value: f64) {
-        if self.askip > 0 { self.askip -= 1; return; } // array delivered at a scalar id
         match (self.cur, id) {
             (_Loc::Root_nested, 1) => self.m.nested.f64 = value,
-            (_Loc::Root_arrays_nested, 1) => { if self.afill == 0 { return; } self.afill -= 1; { let _ = self.m.arrays.nested.fp64.push(value); }; },
+            _ => {}
+        }
+    }
+    fn fp64_run(&mut self, id: sofab::Id, run: &[[u8; 8]]) {
+        if self.afill == 0 { return; }
+        self.afill -= run.len();
+        match (self.cur, id) {
+            (_Loc::Root_arrays_nested, 1) => { sofab::arrays::append(&mut self.m.arrays.nested.fp64, run); },
             _ => {}
         }
     }
@@ -629,14 +641,7 @@ impl<'a> sofab::Visitor for _V<'a> {
                 (_Loc::Root_arrays, 7) => 0,
                 _ => count,
             },
-            sofab::ArrayKind::Fp32 => match (self.cur, id) {
-                (_Loc::Root_arrays_nested, 0) => 0,
-                _ => count,
-            },
-            sofab::ArrayKind::Fp64 => match (self.cur, id) {
-                (_Loc::Root_arrays_nested, 1) => 0,
-                _ => count,
-            },
+            _ => 0,
         };
         self.afill = match kind {
             sofab::ArrayKind::Unsigned => match (self.cur, id) {

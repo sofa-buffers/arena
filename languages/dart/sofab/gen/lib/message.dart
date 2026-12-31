@@ -2,11 +2,6 @@
 import 'dart:typed_data';
 import 'package:sofa_buffers_corelib/sofa_buffers_corelib.dart' as sofab;
 
-// Widen the 32 raw wire bits of an fp32 NaN to a display double for element
-// access; the exact bits are kept alongside for a bit-for-bit re-encode.
-double _f32FromBits(int bits) =>
-    (ByteData(4)..setUint32(0, bits, Endian.little)).getFloat32(0, Endian.little);
-
 class Example_Arrays {
   /// Schema bound: count 5 is a CAPACITY, not a length -- starts empty; over 5 elements is INVALID, never truncated: encode refuses it.
   final sofab.InlineInt64Array u8 = sofab.InlineInt64Array(5, range: const sofab.ElemRange(0, 255));
@@ -162,7 +157,6 @@ class _Example_Arrays_Nested__Visitor extends sofab.MessageVisitor {
 
 class Example_Nested {
   double f32 = 0.0;
-  int? f32Fp32Bits;
   double f64 = 0.0;
   /// Schema bound: maxlen 32 -- a longer value is INVALID, never truncated: encode refuses it.
   final sofab.InlineString str = sofab.InlineString(32);
@@ -170,9 +164,7 @@ class Example_Nested {
   final sofab.InlineBytes bytes_field = sofab.InlineBytes(4);
 
   void serialize(sofab.Encoder e) {
-    if (f32 != 0.0 || f32.isNegative) {
-      if (f32.isNaN && f32Fp32Bits != null) { e.writeFp32Bits(0, f32Fp32Bits!); } else { e.writeFp32(0, f32); }
-    }
+    if (f32 != 0.0 || f32.isNegative) { e.writeFp32(0, f32); }
     if (f64 != 0.0 || f64.isNegative) { e.writeFp64(1, f64); }
     if (str.length != 0) { if (str.length > 32) throw const sofab.SofabException(sofab.SofabError.invalidArgument, 'str: over maxlen 32'); e.writeStringUtf8(2, str.storage, str.length); }
     if (bytes_field.length != 0) { if (bytes_field.length > 4) throw const sofab.SofabException(sofab.SofabError.invalidArgument, 'bytes_field: over maxlen 4'); e.writeBlob(3, bytes_field.storage, bytes_field.length); }
@@ -190,7 +182,6 @@ class Example_Nested {
   /// store, so a reused instance decodes without allocating.
   void reset() {
     f32 = 0.0;
-    f32Fp32Bits = null;
     f64 = 0.0;
     str.length = 0;
     bytes_field.length = 0;
@@ -205,16 +196,6 @@ class _Example_Nested__Visitor extends sofab.MessageVisitor {
     switch (id) {
       case 0:
         o.f32 = value;
-        o.f32Fp32Bits = null;
-        return;
-    }
-  }
-  @override
-  void onFp32Bits(int id, int bits) {
-    switch (id) {
-      case 0:
-        o.f32Fp32Bits = bits;
-        o.f32 = _f32FromBits(bits);
         return;
     }
   }

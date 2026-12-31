@@ -16,6 +16,10 @@ const sofab = @import("sofab");
 /// error.InvalidMessage so INCOMPLETE and INVALID never collapse.
 pub const DecodeError = sofab.Error || error{IncompleteMessage};
 
+comptime {
+    _ = sofab.arrays.putRun; // needs a corelib that delivers float arrays in runs
+}
+
 pub const Example_Arrays = struct {
     /// Schema bound: count 5 -- the capacity is in the type; the LENGTH starts at 0 and is what reaches the wire.
     u8: sofab.FixedArray(u8, 5) = .{},
@@ -221,7 +225,8 @@ pub const Example = struct {
     /// Truncated input (the corelib's .incomplete decode Status) fails with
     /// error.IncompleteMessage; malformed input with error.InvalidMessage.
     pub fn decode(alloc: std.mem.Allocator, data: []const u8) DecodeError!Example {
-        var m: Example = .{};
+        var m: Example = undefined;
+        sofab.setDefaults(&m);
         var v: _Example__Visitor = .{ .m = &m, .alloc = alloc };
         const st = try sofab.decode(data, &v);
         // A scalar array over its schema count, or a wrapper-array element
@@ -291,7 +296,7 @@ pub const Example = struct {
     /// omits fires nothing, and must not keep an older message's value. The
     /// storage it held is not freed; it stays with the allocator it came from.
     pub fn decoder(out: *Example, alloc: std.mem.Allocator) Decoder {
-        out.* = .{};
+        sofab.setDefaults(out);
         return .{ .v = .{ .m = out, .alloc = alloc } };
     }
 };
@@ -467,22 +472,19 @@ const _Example__Visitor = struct {
     }
 
     pub fn fp32(self: *_Example__Visitor, id: sofab.Id, value: f32) void {
-        if (self.askip > 0) {
-            self.askip -= 1;
-            return;
-        }
         switch (self.cur) {
             .root_nested => switch (id) {
                 0 => self.m.nested.f32 = value,
                 else => {},
             },
+            else => {},
+        }
+    }
+
+    pub fn fp32Run(self: *_Example__Visitor, id: sofab.Id, run: []const [4]u8) void {
+        switch (self.cur) {
             .root_arrays_nested => switch (id) {
-                0 => {
-                    if (self.afill != 0) {
-                        self.afill -= 1;
-                        self.m.arrays.nested.fp32.push(value, &self.inv);
-                    }
-                },
+                0 => self.m.arrays.nested.fp32.pushRun(run, &self.inv),
                 else => {},
             },
             else => {},
@@ -490,22 +492,19 @@ const _Example__Visitor = struct {
     }
 
     pub fn fp64(self: *_Example__Visitor, id: sofab.Id, value: f64) void {
-        if (self.askip > 0) {
-            self.askip -= 1;
-            return;
-        }
         switch (self.cur) {
             .root_nested => switch (id) {
                 1 => self.m.nested.f64 = value,
                 else => {},
             },
+            else => {},
+        }
+    }
+
+    pub fn fp64Run(self: *_Example__Visitor, id: sofab.Id, run: []const [8]u8) void {
+        switch (self.cur) {
             .root_arrays_nested => switch (id) {
-                1 => {
-                    if (self.afill != 0) {
-                        self.afill -= 1;
-                        self.m.arrays.nested.fp64.push(value, &self.inv);
-                    }
-                },
+                1 => self.m.arrays.nested.fp64.pushRun(run, &self.inv),
                 else => {},
             },
             else => {},
@@ -623,20 +622,7 @@ const _Example__Visitor = struct {
                 },
                 else => count,
             },
-            .fp32 => switch (self.cur) {
-                .root_arrays_nested => switch (id) {
-                    0 => 0,
-                    else => count,
-                },
-                else => count,
-            },
-            .fp64 => switch (self.cur) {
-                .root_arrays_nested => switch (id) {
-                    1 => 0,
-                    else => count,
-                },
-                else => count,
-            },
+            .fp32, .fp64 => 0,
         };
         self.afill = switch (kind) {
             .unsigned => switch (self.cur) {
@@ -659,20 +645,7 @@ const _Example__Visitor = struct {
                 },
                 else => 0,
             },
-            .fp32 => switch (self.cur) {
-                .root_arrays_nested => switch (id) {
-                    0 => count,
-                    else => 0,
-                },
-                else => 0,
-            },
-            .fp64 => switch (self.cur) {
-                .root_arrays_nested => switch (id) {
-                    1 => count,
-                    else => 0,
-                },
-                else => 0,
-            },
+            .fp32, .fp64 => 0,
         };
         switch (self.cur) {
             .root_arrays => switch (id) {

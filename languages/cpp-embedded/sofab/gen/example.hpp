@@ -409,7 +409,7 @@ struct Example : sofab::Message {
      * image. Any reference to this object stays valid.
      */
     void reset() noexcept {
-        this->~Example();
+        this->Example::~Example();
         ::new (static_cast<void *>(this)) Example();
     }
 
@@ -592,11 +592,16 @@ struct Example : sofab::Message {
             _is.read(arrays);
             break;
         case 200:
-            { static sofab::FixedStringSeq<sofab::InlineVector<sofab::FixedString<64>, 5>> _r0; _is.readSequence(_r0, string_array); }
+            _is.readSequence(_seq.use<sofab::FixedStringSeq<sofab::InlineVector<sofab::FixedString<64>, 5>>>(), string_array);
             break;
         default: break;
         }
     }
+
+private:
+    // Decode state of the wrapper array being read, one at a time.
+    sofab::SeqState<
+        sofab::FixedStringSeq<sofab::InlineVector<sofab::FixedString<64>, 5>>> _seq;
 };
 
 } // namespace fullscale

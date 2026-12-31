@@ -434,6 +434,20 @@ internal sealed class _Example__Visitor : global::sofab.IVisitor {
             case (Root_arrays_nested, 1): if (afill == 0) break; afill--; m.arrays.nested.fp64[ai++] = value; break;
         }
     }
+    public float[] Fp32Array(int id, int count) {
+        // ArrayBegin has just checked the count and sized the destination.
+        switch ((cur, id)) {
+            case (Root_arrays_nested, 0): afill = 0; return m.arrays.nested.fp32;
+        }
+        return null;
+    }
+    public double[] Fp64Array(int id, int count) {
+        // ArrayBegin has just checked the count and sized the destination.
+        switch ((cur, id)) {
+            case (Root_arrays_nested, 1): afill = 0; return m.arrays.nested.fp64;
+        }
+        return null;
+    }
     public void FixlenBegin(int id, global::sofab.FixlenType subtype, int total) {
         // Decided at the LENGTH WORD, not once payload bytes arrive: a message
         // that ends right after this word reaches no payload callback at all, and

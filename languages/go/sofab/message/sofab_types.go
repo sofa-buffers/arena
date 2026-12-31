@@ -337,21 +337,25 @@ func (m *Example_Arrays_Nested) ArrayBegin(id sofab.ID, kind sofab.ArrayKind, co
 	return nil
 }
 
-func (m *Example_Arrays_Nested) ArrayFloat32(id sofab.ID, _ int, v float32) error {
+func (m *Example_Arrays_Nested) ArrayFloat32Dest(id sofab.ID) *[]float32 {
 	switch id {
 	case 0:
-		m.Fp32 = append(m.Fp32, v)
+		return &m.Fp32
 	}
 	return nil
 }
 
-func (m *Example_Arrays_Nested) ArrayFloat64(id sofab.ID, _ int, v float64) error {
+func (m *Example_Arrays_Nested) ArrayFloat64Dest(id sofab.ID) *[]float64 {
 	switch id {
 	case 1:
-		m.Fp64 = append(m.Fp64, v)
+		return &m.Fp64
 	}
 	return nil
 }
+
+var _ sofab.Float32ArrayVisitor = (*Example_Arrays_Nested)(nil)
+
+var _ sofab.Float64ArrayVisitor = (*Example_Arrays_Nested)(nil)
 
 // Reset puts every field of Example_Arrays_Nested back to its schema default, in place, so
 // that it reads exactly as a fresh one: a nested struct is Reset and a union
