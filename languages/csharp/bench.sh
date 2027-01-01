@@ -15,6 +15,6 @@ export BENCH_ITERS="${BENCH_ITERS:-2000000}"
 # GC). Non-concurrent GC keeps collections off a background thread -> less jitter.
 export DOTNET_gcConcurrent="${DOTNET_gcConcurrent:-0}"
 
-dotnet "$HERE/sofab/bench/bin/Release/net9.0/sofab_bench.dll"
+dotnet "$HERE/sofab/bench/bin/Release/net10.0/sofab_bench.dll"
 cooldown_between_impls
-dotnet "$HERE/protobuf/bin/Release/net9.0/protobuf_bench.dll"
+dotnet "$HERE/protobuf/bin/Release/net10.0/protobuf_bench.dll"

@@ -30,7 +30,7 @@
 # needs a >= 1.23 toolchain; pin the toolchain that `go install ...@latest`
 # actually resolves in this environment (Renovate had drifted this to a version
 # the container does not ship).
-GO_TOOLCHAIN=go1.25.11
+GO_TOOLCHAIN=go1.27.5
 
 # --- Rust (host + embedded sofab crates) ------------------------------------
 RUST_SHA2=0.11
@@ -55,4 +55,4 @@ TS_TSX=^4.23.1
 
 # --- Bun (typescript-bun fallback install when the image lacks bun) -----------
 # Keep in step with the bun the devcontainer image installs.
-BUN_VERSION=1.4.2
+BUN_VERSION=1.5.0
