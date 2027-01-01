@@ -28,7 +28,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 #                                Only the kotlin-mp BUILD runs on it — the bench
 #                                itself runs on default-jdk, like the java target
 #   (gradle tarball)           Kotlin Multiplatform target (SofaBuffers
-#                                corelib-kotlin-mp): official Gradle 8.14.5 baked
+#                                corelib-kotlin-mp): official Gradle 9.9.4 baked
 #                                below drives the Kotlin MP build (the Kotlin
 #                                2.4.x compiler + plugins are fetched by Gradle
 #                                from mavenCentral at build time). Kotlin/JVM runs
@@ -37,14 +37,12 @@ ENV DEBIAN_FRONTEND=noninteractive
 #                                toolchain Kotlin/Native self-downloads into
 #                                KONAN_DATA_DIR — hence zip + zlib1g/libtinfo/
 #                                libncurses in the apt list for that toolchain
-#   (Go tarball)               Go target — official 1.25.x baked below
+#   (Go tarball)               Go target — official 1.27.x baked below
 #                              (apt's golang-go is 1.22, too old for protobuf-go v1.36)
 #   (rustup)                   Rust target (SofaBuffers corelib-rs + prost); adds
 #                                thumbv7em/riscv32imac std libs for the no_std
 #                                staticlibs of the rust bare-metal footprint targets
-#   (dotnet 9 + 10)            C# target (SofaBuffers corelib-cs + Google.Protobuf)
-#                                — benches build net9.0; the 10.0 SDK is needed
-#                                only to restore corelib-cs' net10.0 leg
+#   (dotnet 10)                C# target (SofaBuffers corelib-cs + Google.Protobuf)
 #   (nodejs)                   TypeScript target (corelib-ts + protobufjs) + Claude Code
 #   (bun)                      typescript-bun target — the same TS codec run on
 #                                Bun's JavaScriptCore engine (Node runs it on V8)
@@ -52,7 +50,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 #                                — official 0.16.0 baked below
 #   (dart sdk)                 Dart target (SofaBuffers corelib-dart + the
 #                                protoc_plugin protobuf baseline) — official
-#                                3.12.x SDK baked below, plus protoc-gen-dart
+#                                3.14.x SDK baked below, plus protoc-gen-dart
 #                                (the protoc_plugin pub package) for its codegen
 #   gcc-arm-none-eabi          bare-metal Cortex-M cross toolchain (c/cpp/rust-
 #     + libnewlib + libstdc++    cortex-m footprint targets: --gc-sections
@@ -105,27 +103,24 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     && rustup component add rustfmt \
     && rustc --version
 
-# --- .NET SDK 9 + 10 ----------------------------------------------------------
-# Both benches target net9.0, but corelib-cs multi-targets net9.0;net10.0 and a
-# 9.0 SDK cannot even restore the net10.0 leg (NETSDK1045) — so the 10.0 SDK has
-# to be present too. Installed side by side into the same dir; the SDK a project
-# builds with stays pinned by its own TargetFramework, identical for both impls.
+# --- .NET SDK 10 --------------------------------------------------------------
+# The LTS. Both benches target net10.0, one of the two frameworks corelib-cs ships.
 ENV DOTNET_ROOT=/usr/local/dotnet \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
     && chmod +x /tmp/dotnet-install.sh \
-    && /tmp/dotnet-install.sh --channel 9.0 --install-dir /usr/local/dotnet \
     && /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/local/dotnet \
     && rm /tmp/dotnet-install.sh \
     && dotnet --list-sdks
 
 # --- Go (official toolchain) --------------------------------------------------
-# apt's golang-go on Ubuntu 24.04 is 1.22; protoc-gen-go v1.36 and the Go target's
-# generated go.mod need >= 1.23 (it pins `toolchain go1.25.11`). Bake the matching
-# 1.25.x so the build needs no GOTOOLCHAIN auto-download (works offline /
-# GOTOOLCHAIN=local). arch derived so the image builds on amd64 and arm64.
+# languages/versions.sh pins the same version as the `toolchain` of the protobuf
+# side's go.mod (GO_TOOLCHAIN): bump both together, so the build needs no toolchain
+# download. arch derived so the image builds on amd64 and arm64.
+# renovate: datasource=golang-version depName=go
+ARG GO_VERSION=1.27.5
 ENV PATH=/usr/local/go/bin:$PATH
-RUN GO_VERSION=1.25.11 && ARCH="$(dpkg --print-architecture)" \
+RUN ARCH="$(dpkg --print-architecture)" \
     && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o /tmp/go.tgz \
     && tar -C /usr/local -xzf /tmp/go.tgz \
     && rm /tmp/go.tgz \
@@ -149,8 +144,10 @@ RUN ZIG_VERSION=0.16.0 && case "$(dpkg --print-architecture)" in \
 # protobuf baseline both build on the Dart SDK (ships `dart`, `dart compile`,
 # `dart pub`). Pinned; arch derived so the image builds on amd64 and arm64 (the
 # SDK zip names use x64 / arm64). Extracts to /usr/local/dart-sdk (unzip above).
+# renovate: datasource=dart-version depName=dart
+ARG DART_VERSION=3.14.5
 ENV PATH=/usr/local/dart-sdk/bin:$PATH
-RUN DART_VERSION=3.12.2 && case "$(dpkg --print-architecture)" in \
+RUN case "$(dpkg --print-architecture)" in \
         amd64) DA=x64;; arm64) DA=arm64;; *) DA=x64;; esac \
     && curl -fsSL "https://storage.googleapis.com/dart-archive/channels/stable/release/${DART_VERSION}/sdk/dartsdk-linux-${DA}-release.zip" -o /tmp/dart.zip \
     && unzip -q /tmp/dart.zip -d /usr/local \
@@ -184,12 +181,13 @@ RUN XPACK_V=13.4.0-1 && case "$(dpkg --print-architecture)" in \
 # The kotlin-mp target (SofaBuffers corelib-kotlin-mp) builds through Gradle: it
 # resolves the Kotlin 2.4.x multiplatform compiler + plugins from mavenCentral at
 # build time, so nothing Kotlin-specific is baked — only the build driver is.
-# corelib-kotlin-mp ships a Gradle wrapper pinned to 8.14.5; this system-wide
+# corelib-kotlin-mp ships a Gradle wrapper pinned to 9.9.4; this system-wide
 # Gradle matches that version so `gradle` works before/without the wrapper (e.g.
 # regenerating it) and never triggers a wrapper version mismatch. Gradle's
 # distribution is arch-independent (pure JVM), so a single pinned zip serves
 # amd64 and arm64; it runs on the default-jdk installed above.
-ARG GRADLE_VERSION=8.14.5
+# renovate: datasource=gradle-version depName=gradle
+ARG GRADLE_VERSION=9.9.4
 ENV PATH=/opt/gradle/bin:$PATH
 RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip \
     && unzip -q /tmp/gradle.zip -d /opt \
@@ -226,8 +224,10 @@ RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
 # Same generated TypeScript codec as the `typescript` (Node/V8) target, run on
 # Bun's JavaScriptCore engine so the arena can compare the two JS runtimes.
 # Installed system-wide (BUN_INSTALL) so every user/shell finds it on PATH.
+# renovate: datasource=github-releases depName=oven-sh/bun extractVersion=^bun-v(?<version>.+)$
+ARG BUN_VERSION=1.5.0
 ENV BUN_INSTALL=/usr/local/bun PATH=/usr/local/bun/bin:$PATH
-RUN curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2" \
+RUN curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}" \
     && bun --version
 
 WORKDIR /workspace

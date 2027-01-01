@@ -46,8 +46,8 @@ no second build file that could drift.
 
 ## Two JDKs, and why
 
-Gradle 8.14.5's **embedded** Kotlin DSL compiler cannot parse the devcontainer's
-default JDK version string (`25.0.3`) and aborts before it evaluates a build
+Gradle 8's **embedded** Kotlin DSL compiler could not parse the devcontainer's
+default JDK version string (`25.0.3`) and aborted before it evaluated a build
 file, so `setup.sh` pins **every Gradle invocation to the image's build-only
 JDK 21** (override with `GRADLE_JAVA_HOME`). That is a build-time detail only:
 `bench.sh` runs both harnesses on the **default JVM**, the same one the `java`
