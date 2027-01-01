@@ -194,20 +194,20 @@ columns and keep only the size **advantage** (`1.14×`).
 
 | language | sofab MB/s | proto MB/s | sofab msg/s | proto msg/s | **size** adv | **MB/s** adv | **msg/s** adv |
 |---|--:|--:|--:|--:|:--:|:--:|:--:|
-| C++        | 359.5 | 268.2 | 828 328 | 542 951 | **1.14×** | **1.34×** | **1.53×** |
-| C++ · heapfree _\*1_ | 388.5 | 268.2 | 895 109 | 542 951 | **1.14×** | **1.45×** | **1.65×** |
-| Rust _\*4_ | 544.6 | 267.0 | 1 254 799 | 540 474 | **1.14×** | **2.04×** | **2.32×** |
-| Rust · heapless _\*1_ | 520.5 | 267.0 | 1 199 222 | 540 474 | **1.14×** | **1.95×** | **2.22×** |
-| Zig        | 441.4 | 265.9 | 1 017 008 | 538 218 | **1.14×** | **1.66×** | **1.89×** |
-| Dart       | 202.3 | 57.1 | 466 200 | 115 673 | **1.14×** | **3.54×** | **4.03×** |
-| Go _\*4_ | 192.3 | 148.3 | 443 048 | 300 144 | **1.14×** | **1.30×** | **1.48×** |
-| C#         | 223.0 | 131.1 | 513 789 | 265 283 | **1.14×** | **1.70×** | **1.94×** |
-| Java       | 275.6 | 243.4 | 634 920 | 492 610 | **1.14×** | **1.13×** | **1.29×** |
-| Kotlin Multiplatform | 279.1 | 126.3 | 643 086 | 255 754 | **1.14×** | **2.21×** | **2.51×** |
-| TypeScript · Node/V8 _\*2 \*5_ | 79.4 | 91.0 | 182 965 | 184 186 | **1.14×** | 0.87× | 0.99× |
-| TypeScript · Bun/JSC _\*2 \*5_ | 72.4 | 54.4 | 166 795 | 110 109 | **1.14×** | **1.33×** | **1.51×** |
-| Python · native _\*3_ | 27.4 | 248.2 | 63 159 | 502 356 | **1.14×** | 0.11× | 0.13× |
-| Python · pure _\*3_ | 2.7 | 248.2 | 6 099 | 502 356 | **1.14×** | 0.01× | 0.01× |
+| C++        | 392.8 | 264.2 | 905 015 | 534 861 | **1.14×** | **1.49×** | **1.69×** |
+| C++ · heapfree _\*1_ | 421.0 | 264.2 | 969 965 | 534 861 | **1.14×** | **1.59×** | **1.81×** |
+| Rust _\*4_ | 567.9 | 263.1 | 1 308 598 | 532 554 | **1.14×** | **2.16×** | **2.46×** |
+| Rust · heapless _\*1_ | 517.9 | 263.1 | 1 193 394 | 532 554 | **1.14×** | **1.97×** | **2.24×** |
+| Zig        | 456.8 | 264.7 | 1 052 419 | 535 912 | **1.14×** | **1.73×** | **1.96×** |
+| Dart       | 207.2 | 58.3 | 477 326 | 117 994 | **1.14×** | **3.55×** | **4.05×** |
+| Go _\*4_ | 190.7 | 146.1 | 439 341 | 295 693 | **1.14×** | **1.31×** | **1.49×** |
+| C#         | 232.3 | 131.8 | 535 185 | 266 775 | **1.14×** | **1.76×** | **2.01×** |
+| Java       | 283.7 | 239.2 | 653 594 | 484 261 | **1.14×** | **1.19×** | **1.35×** |
+| Kotlin Multiplatform | 247.3 | 126.2 | 569 800 | 255 427 | **1.14×** | **1.96×** | **2.23×** |
+| TypeScript · Node/V8 _\*2 \*5_ | 81.1 | 94.0 | 186 849 | 190 232 | **1.14×** | 0.86× | 0.98× |
+| TypeScript · Bun/JSC _\*2 \*5_ | 71.9 | 54.0 | 165 634 | 109 252 | **1.14×** | **1.33×** | **1.52×** |
+| Python · native _\*3_ | 26.9 | 250.2 | 61 986 | 506 453 | **1.14×** | 0.11× | 0.12× |
+| Python · pure _\*3_ | 2.7 | 250.2 | 6 202 | 506 453 | **1.14×** | 0.01× | 0.01× |
 
 ***SofaBuffers is faster per message (`msg/s`) than protobuf in every compiled
 language**, and on Bun/JSC. The two outliers are Python and TypeScript on
@@ -220,10 +220,10 @@ SofaBuffers ahead; comparable only within a row.*
 one `cfg.yaml` key apart (`allow_dynamic: false`), sharing their base row's
 protobuf run — so they isolate that single codegen option and *are* comparable
 to their base row. **That axis has flipped sign:** `heapless` used to lead
-`Rust` by 18 %, and now trails it (520.5 vs 544.6). Once the decode reuses its
+`Rust` by 18 %, and now trails it (517.9 vs 567.9). Once the decode reuses its
 destination, `String`/`Vec` never reach the allocator either, and what is left
 is that heapless resets a 792 B message against 360 B. `heapfree` still leads
-C++ (388.5 vs 359.5), where the same reuse has been in place a generation
+C++ (421.0 vs 392.8), where the same reuse has been in place a generation
 longer.
 
 - _\*2_ The two **TypeScript** rows are the **identical** codec on the two JavaScript
@@ -274,14 +274,14 @@ ranking metric** (that is footprint, below).
 
 | opponent | sofab MB/s | proto MB/s | sofab msg/s | proto msg/s | **size** adv | **MB/s** adv | **msg/s** adv |
 |---|--:|--:|--:|--:|:--:|:--:|:--:|
-| sofab-c-embedded vs. protobuf-c    | 117.3 | 289.6 | 270 153 | 586 306 | **1.14×** | 0.40× | 0.46× |
-| sofab-c-embedded vs. nanopb        | 117.3 | 64.5 | 270 153 | 130 497 | **1.14×** | **1.82×** | **2.07×** |
-| sofab-rust-embedded vs. micropb    | 162.9 | 139.7 | 375 420 | 282 732 | **1.14×** | **1.17×** | **1.33×** |
-| sofab-cpp-embedded vs. embeddedproto | 159.7 | 61.4 | 367 942 | 124 378 | **1.14×** | **2.60×** | **2.96×** |
+| sofab-c-embedded vs. protobuf-c    | 116.2 | 289.2 | 267 697 | 585 441 | **1.14×** | 0.40× | 0.46× |
+| sofab-c-embedded vs. nanopb        | 116.2 | 64.6 | 267 697 | 130 723 | **1.14×** | **1.80×** | **2.05×** |
+| sofab-rust-embedded vs. micropb    | 166.2 | 195.3 | 382 935 | 395 270 | **1.14×** | 0.85× | 0.97× |
+| sofab-cpp-embedded vs. embeddedproto | 132.7 | 61.3 | 305 808 | 124 138 | **1.14×** | **2.16×** | **2.46×** |
 
-***Even built for size, the SofaBuffers codecs outrun every embedded protobuf
-baseline on the size-neutral `msg/s` metric** (nanopb, EmbeddedProto, micropb) —
-only the desktop-class `protobuf-c` is faster.*
+***Even built for size, the SofaBuffers codecs outrun nanopb and EmbeddedProto
+on the size-neutral `msg/s` metric** (2.1× and 2.5×). micropb is about level
+(0.97×), and the desktop-class `protobuf-c` is clearly faster.*
 
 ### Embedded — bare-metal footprint (`--gc-sections` link delta; **lower is better**)
 
@@ -299,18 +299,18 @@ further below the numbers reported here.
 
 | target (ISA) | impl | `.text` | `.rodata` | `.data` | **footprint** | static-RAM |
 |---|---|--:|--:|--:|--:|--:|
-| **c-cortex-m** (thumbv7e-m+fp) | sofab | 4 340 | 360 | 0 | **4 700** | 0 |
+| **c-cortex-m** (thumbv7e-m+fp) | sofab | 4 328 | 360 | 0 | **4 688** | 0 |
 | | nanopb | 5 696 | 936 | 0 | 6 632 | 0 |
-| **cpp-cortex-m** (thumbv7e-m+fp) | sofab | 5 700 | 156 | 80 | **5 936** | 132 |
+| **cpp-cortex-m** (thumbv7e-m+fp) | sofab | 5 724 | 156 | 80 | **5 960** | 96 |
 | | embeddedproto | 8 400 | 904 | 80 | 9 384 | 96 |
-| **rust-cortex-m** (thumbv7e-m+fp) | sofab | 6 376 | 256 | 0 | **6 632** | 0 |
-| | micropb | 8 100 | 256 | 0 | 8 356 | 0 |
-| **c-riscv** (rv32imac) | sofab | 4 512 | 464 | 0 | **4 976** | 0 |
+| **rust-cortex-m** (thumbv7e-m+fp) | sofab | 6 468 | 256 | 0 | **6 724** | 0 |
+| | micropb | 7 756 | 256 | 0 | 8 012 | 0 |
+| **c-riscv** (rv32imac) | sofab | 4 536 | 464 | 0 | **5 000** | 0 |
 | | nanopb | 6 416 | 1 112 | 0 | 7 528 | 0 |
-| **cpp-riscv** (rv32imac) | sofab | 5 736 | 296 | 76 | **6 108** | 420 |
+| **cpp-riscv** (rv32imac) | sofab | 5 782 | 296 | 76 | **6 154** | 388 |
 | | embeddedproto | 8 908 | 1 012 | 76 | 9 996 | 388 |
-| **rust-riscv** (rv32imac) | sofab | 7 608 | 324 | 0 | **7 932** | 0 |
-| | micropb | 9 528 | 393 | 0 | 9 921 | 0 |
+| **rust-riscv** (rv32imac) | sofab | 7 672 | 324 | 0 | **7 996** | 0 |
+| | micropb | 9 624 | 393 | 0 | 10 017 | 0 |
 
 ***SofaBuffers wins all six rows — three languages × two ISAs**, taking less flash
 than the smallest protobuf alternative in every one.*
@@ -325,24 +325,24 @@ than the smallest protobuf alternative in every one.*
   that tuned — and with the round trip chained so protobuf pays its size pass every
   encode — Dart, Kotlin Multiplatform, Rust, C#, Zig, C++, Go and Java all run
   ahead of their protobuf baselines on the size-neutral `msg/s` metric: Dart by
-  the widest margin (4.0×), then Kotlin Multiplatform (2.5×), Rust (2.3×), C#
-  (1.9×) and Zig (1.9×). Decoding into a destination the caller keeps is what
+  the widest margin (4.05×), then Rust (2.5×), Kotlin Multiplatform (2.2×), C#
+  (2.0×) and Zig (2.0×). Decoding into a destination the caller keeps is what
   moved Rust and Go most recently, and it reshuffled the ranking: Rust now leads
   the compiled rows outright, and the heap-free profiles no longer win by
   default — `cpp/heapfree` still beats `cpp`, but `rust/heapless` has fallen
   behind plain `rust`, because a reused destination keeps `String`/`Vec` off the
   allocator too and heapless is left resetting the larger message. On
   JavaScript the two engines part ways: SofaBuffers leads clearly on Bun/JSC
-  (1.51×) and is level with or behind protobuf on Node/V8 (0.99× at the default count, 0.88× over longer runs). Python is the far outlier. Both
+  (1.52×) and is level with or behind protobuf on Node/V8 (0.98× at the default count, 0.88× over longer runs). Python is the far outlier. Both
   outliers share a cause — protobuf-python and protobufjs lean on engines
   written in C, while SofaBuffers still encodes field by field in the host
   language.
 - **The smallest embedded codec in every language, on both ISAs** — measured the
   way firmware actually pays: the flash a codec adds once the linker drops what it
   never calls. It undercuts nanopb, EmbeddedProto and micropb across the board,
-  with less static RAM, no heap, and — even built for size — more throughput than
-  any of them (desktop-class `protobuf-c`, which is not a footprint contender,
-  stays faster). *(A naïve object-sum flatters template-heavy libraries by counting
+  with no more static RAM, no heap, and — even built for size — more throughput
+  than nanopb and EmbeddedProto (micropb is about level; desktop-class
+  `protobuf-c`, which is not a footprint contender, stays faster). *(A naïve object-sum flatters template-heavy libraries by counting
   code `--gc-sections` later discards; the link-delta counts only what ships.)*
 <!-- RESULTS:END -->
 

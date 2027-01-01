@@ -9,20 +9,20 @@
   language       |  wire size (B) |      throughput MB/s |    throughput msgs/s |         sofab advantage
                  |  sofab   proto |     sofab      proto |     sofab      proto |    size    MB/s   msg/s
   -------------------------------------------------------------------------------------------------------
-  cpp            |    434     494 |    392.54     265.93 |    904463     538317 |   1.14x   1.48x   1.68x
-  cpp/heapfree   |    434     494 |    421.47     265.93 |    971118     538317 |   1.14x   1.58x   1.80x
-  rust           |    434     494 |    569.19     264.10 |   1311497     534609 |   1.14x   2.16x   2.45x
-  rust/heapless  |    434     494 |    518.98     264.10 |   1195817     534609 |   1.14x   1.97x   2.24x
-  zig            |    434     494 |    455.86     256.61 |   1050358     519446 |   1.14x   1.78x   2.02x
+  cpp            |    434     494 |    392.78     264.22 |    905015     534861 |   1.14x   1.49x   1.69x
+  cpp/heapfree   |    434     494 |    420.97     264.22 |    969965     534861 |   1.14x   1.59x   1.81x
+  rust           |    434     494 |    567.93     263.08 |   1308598     532554 |   1.14x   2.16x   2.46x
+  rust/heapless  |    434     494 |    517.93     263.08 |   1193394     532554 |   1.14x   1.97x   2.24x
+  zig            |    434     494 |    456.75     264.74 |   1052419     535912 |   1.14x   1.73x   1.96x
   dart           |    434     494 |    207.16      58.29 |    477326     117994 |   1.14x   3.55x   4.05x
-  go             |    434     494 |    194.31     147.82 |    447716     299228 |   1.14x   1.31x   1.50x
-  csharp         |    434     494 |    231.22     133.85 |    532775     270959 |   1.14x   1.73x   1.97x
-  java           |    434     494 |    280.00     236.36 |    645161     478468 |   1.14x   1.18x   1.35x
-  kotlin-mp      |    434     494 |    252.33     125.06 |    581395     253164 |   1.14x   2.02x   2.30x
-  typescript     |    434     494 |     82.20      95.09 |    189404     192487 |   1.14x   0.86x   0.98x
-  typescript-bun |    434     494 |     73.33      56.24 |    168958     113843 |   1.14x   1.30x   1.48x
-  python/native  |    434     494 |     27.32     251.83 |     62957     509768 |   1.14x   0.11x   0.12x
-  python/pure    |    434     494 |      2.68     251.83 |      6177     509768 |   1.14x   0.01x   0.01x
+  go             |    434     494 |    190.67     146.07 |    439341     295693 |   1.14x   1.31x   1.49x
+  csharp         |    434     494 |    232.27     131.79 |    535185     266775 |   1.14x   1.76x   2.01x
+  java           |    434     494 |    283.66     239.23 |    653594     484261 |   1.14x   1.19x   1.35x
+  kotlin-mp      |    434     494 |    247.29     126.18 |    569800     255427 |   1.14x   1.96x   2.23x
+  typescript     |    434     494 |     81.09      93.97 |    186849     190232 |   1.14x   0.86x   0.98x
+  typescript-bun |    434     494 |     71.89      53.97 |    165634     109252 |   1.14x   1.33x   1.52x
+  python/native  |    434     494 |     26.90     250.19 |     61986     506453 |   1.14x   0.11x   0.12x
+  python/pure    |    434     494 |      2.69     250.19 |      6202     506453 |   1.14x   0.01x   0.01x
 
   size advantage  = protobuf_bytes / sofab_bytes   (>1: SofaBuffers smaller on the wire)
   MB/s advantage  = sofab_MBps  / protobuf_MBps    (bytes/s;    embeds the wire-size gap — see #85)
@@ -46,10 +46,10 @@
   opponent                              |  wire size (B) |      throughput MB/s |    throughput msgs/s |         sofab advantage
                                         |  sofab   proto |     sofab      proto |     sofab      proto |    size    MB/s   msg/s
   ------------------------------------------------------------------------------------------------------------------------------
-  sofab-c-embedded vs. protobuf-c       |    434     494 |    112.39     287.37 |    258964     581713 |   1.14x   0.39x   0.45x
-  sofab-c-embedded vs. nanopb           |    434     494 |    112.39      64.63 |    258964     130828 |   1.14x   1.74x   1.98x
-  sofab-rust-embedded vs. micropb       |    434     494 |    164.83     196.36 |    379798     397496 |   1.14x   0.84x   0.96x
-  sofab-cpp-embedded vs. embeddedproto  |    434     494 |    133.01      61.22 |    306483     123920 |   1.14x   2.17x   2.47x
+  sofab-c-embedded vs. protobuf-c       |    434     494 |    116.18     289.21 |    267697     585441 |   1.14x   0.40x   0.46x
+  sofab-c-embedded vs. nanopb           |    434     494 |    116.18      64.58 |    267697     130723 |   1.14x   1.80x   2.05x
+  sofab-rust-embedded vs. micropb       |    434     494 |    166.19     195.26 |    382935     395270 |   1.14x   0.85x   0.97x
+  sofab-cpp-embedded vs. embeddedproto  |    434     494 |    132.72      61.32 |    305808     124138 |   1.14x   2.16x   2.46x
 
 ================================================================================
  EMBEDDED — code footprint, bare-metal --gc-sections link delta
