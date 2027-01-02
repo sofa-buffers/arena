@@ -48,7 +48,7 @@ fn fill() Example {
             .str = "Hello, World!",
             .bytes_field = &[_]u8{ 0xDE, 0xAD, 0xBE, 0xEF },
         },
-        // A fixed `count` array is a FixedArray(T, N): storage plus the logical
+        // A fixed `maxcount` array is a FixedArray(T, N): storage plus the logical
         // length, so it takes .init(vals) rather than a bare array literal — a
         // literal would set no length and encode an empty sequence.
         .arrays = .{

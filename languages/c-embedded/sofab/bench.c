@@ -58,7 +58,7 @@ static void fill(fullscale_example_t *m)
             m->arrays.nested.fp32[i] = fp32_vals[i];
             m->arrays.nested.fp64[i] = fp64_vals[i];
         }
-        /* sofabgen >= 2026-07-28: a fixed `count` array carries its own length,
+        /* sofabgen >= 2026-07-28: a fixed `maxcount` array carries its own length,
            so an element count of 0 encodes an EMPTY sequence no matter what the
            storage holds. Every array is filled to its full count here. */
         m->arrays.u8__len  = 5;

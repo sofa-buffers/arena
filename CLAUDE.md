@@ -28,7 +28,7 @@ Everything below is only what is **not** written in those files.
   documented in the yaml's header comment): proto field numbers 1..8 ↔ sofab
   ids 0..7 (−1 offset on scalars/struct members); container fields keep their
   number (`nested`=10, `arrays`=100, `string_array`=200); proto `repeated` ↔
-  sofab fixed `count: 5`; u8/u16→`uint32`, i8/i16→`int32` (proto has no narrow
+  sofab `maxcount: 5`; u8/u16→`uint32`, i8/i16→`int32` (proto has no narrow
   ints); sofab strings carry `maxlen` for fixed-capacity embedded storage.
 - **Identical optimization per row** is the fairness core: whatever flag or
   runtime knob one impl gets, every impl in that target gets. The flags live in

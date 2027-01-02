@@ -9,7 +9,7 @@
 # the .proto. Field ids are the wire keys and match the proto field numbers.
 #
 # proto `repeated` fields have no fixed length; SofaBuffers fixed-inline C needs
-# a count, so arrays are pinned to count: 5 (the size the bench actually fills),
+# a maxcount, so arrays are pinned to maxcount: 5 (the size the bench actually fills),
 # and string elements get a maxlen so they can live in a 2-D char buffer.
 version: 1
 
@@ -43,24 +43,25 @@ messages:
         id: 100
         type: struct
         fields:
-          u8:  { id: 0, type: array, items: { type: u8,  count: 5 } }
-          i8:  { id: 1, type: array, items: { type: i8,  count: 5 } }
-          u16: { id: 2, type: array, items: { type: u16, count: 5 } }
-          i16: { id: 3, type: array, items: { type: i16, count: 5 } }
-          u32: { id: 4, type: array, items: { type: u32, count: 5 } }
-          i32: { id: 5, type: array, items: { type: i32, count: 5 } }
-          u64: { id: 6, type: array, items: { type: u64, count: 5 } }
-          i64: { id: 7, type: array, items: { type: i64, count: 5 } }
+          u8:  { id: 0, type: array, maxcount: 5, items: { type: u8 } }
+          i8:  { id: 1, type: array, maxcount: 5, items: { type: i8 } }
+          u16: { id: 2, type: array, maxcount: 5, items: { type: u16 } }
+          i16: { id: 3, type: array, maxcount: 5, items: { type: i16 } }
+          u32: { id: 4, type: array, maxcount: 5, items: { type: u32 } }
+          i32: { id: 5, type: array, maxcount: 5, items: { type: i32 } }
+          u64: { id: 6, type: array, maxcount: 5, items: { type: u64 } }
+          i64: { id: 7, type: array, maxcount: 5, items: { type: i64 } }
           # FullScaleSeqStructOfFpArrays (proto field 10 within the struct).
           nested:
             id: 10
             type: struct
             fields:
-              fp32: { id: 0, type: array, items: { type: fp32, count: 5 } }
-              fp64: { id: 1, type: array, items: { type: fp64, count: 5 } }
+              fp32: { id: 0, type: array, maxcount: 5, items: { type: fp32 } }
+              fp64: { id: 1, type: array, maxcount: 5, items: { type: fp64 } }
 
       # FullScaleSeqArrayOfStrings (proto field 200): repeated string.
       string_array:
         id: 200
         type: array
-        items: { type: string, count: 5, maxlen: 64 }
+        maxcount: 5
+        items: { type: string, maxlen: 64 }
