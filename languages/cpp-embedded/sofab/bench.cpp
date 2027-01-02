@@ -62,7 +62,7 @@ void fill(Example &m)
     m.nested.str = "Hello, World!";
     m.nested.bytes_field = {0xDE, 0xAD, 0xBE, 0xEF};
 
-    // A fixed `count` array is a length-carrying container (sofab::InlineVector
+    // A fixed `maxcount` array is a length-carrying container (sofab::InlineVector
     // here, std::vector in the maxspeed profile), so it starts EMPTY and indexing
     // into it would write out of bounds. Brace assignment sets the elements and
     // the logical length together — same idiom as string_array below.
